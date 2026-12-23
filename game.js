@@ -317,5 +317,56 @@ function animate() {
   } else {
     pitBanner.style.display = 'none';
   }
-
+// AI Update & Collision Damage
+aiCars.forEach((ai) => {
+ai.t = (ai.t + ai.speed) % 1;
+if (ai.t < 0.002) ai.lap = Math.min(3, ai.lap + 1);
+const pt = trackCurve.getPointAt(ai.t);
+const tan = trackCurve.getTangentAt(ai.t);
+const norm = new THREE.Vector3(-tan.z, 0, tan.x);
+ai.mesh.position.copy(pt).addScaledVector(norm, ai.laneOffset);
+ai.mesh.rotation.y = Math.atan2(tan.x, tan.z);
+if (ai.mesh.position.distanceTo(playerMesh.position) < 3.4) {
+player.speed *= -0.4;
+player.hullHealth = Math.max(0, player.hullHealth - 8);
+}
+});
+// Camera Follow (1st vs 3rd Person)
+if (player.firstPerson) {
+camera.position.set(
+playerMesh.position.x + Math.sin(player.heading) * 0.5,
+1.65,
+playerMesh.position.z + Math.cos(player.heading) * 0.5
+);
+camera.lookAt(
+playerMesh.position.x + Math.sin(player.heading) * 25,
+1.4,
+playerMesh.position.z + Math.cos(player.heading) * 25
+);
+} else {
+const camDist = 11 + Math.abs(player.speed) * 2;
+camera.position.lerp(
+new THREE.Vector3(
+playerMesh.position.x - Math.sin(player.heading) * camDist,
+5.5,
+playerMesh.position.z - Math.cos(player.heading) * camDist
+),
+0.15
+);
+camera.lookAt(playerMesh.position.x, 1.5, playerMesh.position.z);
+}
+// HUD Updates
+document.getElementById('speed-display').textContent = Math.round(Math.abs(player.speed) * 165);
+document.getElementById('lap-count').textContent = player.lap;
+document.getElementById('nitro-bar').style.width = ${player.nitro}%;
+document.getElementById('tire-bar').style.width = ${player.tireHealth}%;
+document.getElementById('hull-bar').style.width = ${player.hullHealth}%;
+const playerScore = player.lap + player.progress;
+const rank = 1 + aiCars.filter((ai) => ai.lap + ai.t > playerScore).length;
+const suffixes = ['st', 'nd', 'rd', 'th'];
+document.getElementById('pos-display').textContent = ${rank}${suffixes[rank - 1]};
+drawMinimap();
+renderer.render(scene, camera);
+}
+animate();
 
