@@ -1,1 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Arcade Racer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { overflow: hidden; background: #0b0e14; color: #fff; }
+    canvas { display: block; }
+
+    #hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .panel {
+      background: rgba(15, 20, 30, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 12px 16px;
+      backdrop-filter: blur(6px);
+    }
+
+    #minimap {
+      width: 160px;
+      height: 160px;
+      background: rgba(10, 14, 22, 0.85);
+      border: 2px solid #00f0ff;
+      border-radius: 50%;
+    }
+
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .stat-row {
+      margin-bottom: 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .bar-bg {
+      width: 180px;
+      height: 10px;
+      background: #222a38;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .bar-fill { height: 100%; transition: width 0.1s linear; }
+    #nitro-bar { background: linear-gradient(90deg, #00c6ff, #0072ff); width: 100%; }
+    #tire-bar { background: #2ecc71; width: 100%; }
+    #hull-bar { background: #e74c3c; width: 100%; }
+
+    #speed-display {
+      font-size: 42px;
+      font-weight: 800;
+      color: #00f0ff;
+      line-height: 1;
+    }
+
+    #pit-banner {
+      position: absolute;
+      top: 35%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(241, 196, 15, 0.92);
+      color: #111;
+      font-weight: 800;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 20px;
+      display: none;
+    }
+
+    .controls-hint {
+      font-size: 12px;
+      color: #aab6c8;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <div class="top-bar">
+      <div class="panel">
+        <div style="font-size: 18px; font-weight: 700;">LAP <span id="lap-count">1</span> / 3</div>
+        <div style="font-size: 14px; color: #00f0ff; margin-top: 4px;">POS: <span id="pos-display">1st</span></div>
+        <div class="controls-hint">
+          WASD / Arrows: Drive &bull; Shift: Drift &bull; Space: Nitro &bull; C: Camera &bull; R: Reset
+        </div>
+      </div>
+      <canvas id="minimap" width="160" height="160"></canvas>
+    </div>
+
+    <div id="pit-banner">PIT STOP: REPAIRING HULL &amp; CHANGING TIRES...</div>
+
+    <div class="bottom-bar">
+      <div class="panel">
+        <div class="stat-row">
+          Nitro Boost
+          <div class="bar-bg"><div id="nitro-bar" class="bar-fill"></div></div>
+        </div>
+        <div class="stat-row">
+          Tire Grip
+          <div class="bar-bg"><div id="tire-bar" class="bar-fill"></div></div>
+        </div>
+        <div class="stat-row" style="margin-bottom: 0;">
+          Hull Integrity
+          <div class="bar-bg"><div id="hull-bar" class="bar-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="panel" style="text-align: right;">
+        <div id="speed-display">0</div>
+        <div style="font-size: 12px; color: #aab6c8;">KM/H &bull; <span id="cam-label">3RD PERSON</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com"
+      }
+    }
+  </script>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
 
